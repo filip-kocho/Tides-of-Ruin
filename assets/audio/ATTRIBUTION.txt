@@ -1,0 +1,19 @@
+Tides of Ruin audio assets
+
+Music:
+- "Spooky Island" by Eric Matyas, Soundimage.org
+- Source: https://opengameart.org/content/spooky-island-looping
+- License: CC-BY 4.0
+
+Sound effects:
+- Kenney RPG Audio by Kenney
+- Source: https://kenney.nl/assets/rpg-audio
+- License: CC0 1.0
+
+- 40 CC0 Water Splash / Slime SFX by rubberduck
+- Source: https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+- License: CC0 1.0
+
+- 75 CC0 Breaking / Falling / Hit SFX by rubberduck
+- Source: https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+- License: CC0 1.0
