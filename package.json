@@ -1,11 +1,15 @@
 {
   "name": "tides-of-ruin",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Tides of Ruin island worker-placement board game",
   "main": "desktop/main.js",
   "author": "Filip",
   "license": "UNLICENSED",
   "private": true,
+  "dependencies": {
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win nsis portable --x64",

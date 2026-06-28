@@ -221,6 +221,105 @@
       font-size: 0.92rem;
     }
 
+    .lan-setup {
+      margin: 0.85rem 0 1rem;
+      padding: 0.75rem;
+      border: 1px solid rgba(76, 52, 37, 0.55);
+      border-radius: 8px;
+      background: #dce9df;
+    }
+
+    .lan-setup h3 {
+      margin: 0 0 0.55rem;
+    }
+
+    .testing-mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin-bottom: 0.7rem;
+      border: 2px solid #4c3425;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .testing-mode-selector button {
+      min-height: 2.6rem;
+      border: 0;
+      border-radius: 0;
+      background: #fff7df;
+      color: #4c3425;
+    }
+
+    .testing-mode-selector button + button {
+      border-left: 2px solid #4c3425;
+    }
+
+    .testing-mode-selector button.active {
+      background: #4c3425;
+      color: #fff7df;
+    }
+
+    .network-options[hidden] {
+      display: none;
+    }
+
+    .lan-setup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.55rem;
+      align-items: end;
+    }
+
+    .lan-setup-grid .lan-wide {
+      grid-column: 1 / -1;
+    }
+
+    .lan-setup-actions {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .lan-setup-status {
+      min-height: 2.2rem;
+      margin-top: 0.55rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid rgba(76, 52, 37, 0.35);
+      border-radius: 6px;
+      background: #fff7df;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+
+    .lan-setup-status.error {
+      border-color: #a33c34;
+      color: #7c211b;
+      background: #f8deda;
+    }
+
+    .lan-turn-banner {
+      width: min(1000px, 100%);
+      margin: 0 auto 0.55rem;
+      border: 2px solid #4c3425;
+      border-radius: 7px;
+      padding: 0.55rem 0.75rem;
+      background: #dce9df;
+      color: #2f3128;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .layout.lan-readonly .board-action-button,
+    .layout.lan-readonly .building-upgrade-button,
+    .layout.lan-readonly .market-build-choice,
+    .layout.lan-readonly .player-free-action,
+    .layout.lan-readonly .player-end-turn {
+      pointer-events: none;
+      filter: saturate(0.45);
+    }
+
     label {
       display: grid;
       gap: 0.3rem;
@@ -2880,6 +2979,8 @@
       }
       .plot-actions button { font-size: 0.62rem; padding: 0.16rem 0.22rem; }
       .mountain strong { font-size: 0.82rem; }
+      .lan-setup-grid { grid-template-columns: 1fr; }
+      .lan-setup-grid .lan-wide { grid-column: auto; }
     }
   </style>
 </head>
@@ -3028,6 +3129,20 @@
     let contractOverflowScheduled = false;
     let botTurnTimer = null;
     let botActing = false;
+    const lanSession = {
+      setupMode: "shared",
+      mode: "local",
+      playerId: null,
+      port: 41721,
+      addresses: [],
+      participants: [],
+      connected: false,
+      message: "Local game",
+      error: "",
+      applyingState: false,
+      lastPublishedState: ""
+    };
+    const lanUnsubscribers = [];
 
     const buildingCatalog = window.BUILDING_CATALOG;
     const tileCatalog = window.TILE_CATALOG;
@@ -3244,11 +3359,12 @@
       if (game.phase === "setup") {
         root.innerHTML = renderSetup();
         attachSetupEvents();
+        updateLanSetupStatus();
         return;
       }
 
       root.innerHTML = `
-        <div class="layout ${isDisasterBoardLocked() ? "disaster-locked" : ""} ${game.disasterAnimation?.type === "Rockslide" ? "disaster-shake" : ""}">
+        <div class="layout ${isDisasterBoardLocked() ? "disaster-locked" : ""} ${game.disasterAnimation?.type === "Rockslide" ? "disaster-shake" : ""} ${isLanReadOnlyTurn() ? "lan-readonly" : ""}">
           <section class="panel">
             <h2>Disasters</h2>
             ${renderDisasters()}
@@ -3261,6 +3377,7 @@
           </section>
 
           <section class="map-column">
+            ${isLanReadOnlyTurn() ? `<div class="lan-turn-banner">Waiting for ${getCurrentPlayer()?.name || "the active player"} on another device</div>` : ""}
             ${renderBuildingMarket()}
             <div class="board-wrap ${isDisasterBoardLocked() ? "disaster-focus" : ""}">${renderBoard()}</div>
           </section>
@@ -3272,6 +3389,7 @@
       attachGameEvents();
       if (game.phase === "gameEnd" && !game.finalScoreMinimized) showFinalScoreModal(false);
       scheduleBotTurn();
+      publishLanState();
     }
 
     function renderStatus() {
@@ -3280,6 +3398,7 @@
         <span class="pill">Round ${game.round} / ${game.roundLimit || 18}</span>
         <span class="pill">${prettyPhase(game.phase)}</span>
         <span class="pill">${current ? `Current: ${current.name}` : "No active player"}</span>
+        ${lanSession.mode !== "local" ? `<span class="pill">Network ${lanSession.mode === "host" ? "Host" : `Player ${(lanSession.playerId ?? 0) + 1}`}</span>` : ""}
         <span class="audio-control" title="Music">
           <button id="musicToggle" aria-label="Toggle music">${audioSettings.music ? "\u266A" : "\u00D7"}</button>
           <input id="musicVolume" type="range" min="0" max="100" value="${Math.round(audioSettings.musicVolume * 100)}" aria-label="Music volume">
@@ -3485,6 +3604,153 @@
 
     window.addEventListener("pointerdown", unlockAudio, { once: true });
 
+    function initializeLanBridge() {
+      const lan = window.tidesDesktop?.lan;
+      if (!lan) return;
+      lanUnsubscribers.push(
+        lan.onWelcome(payload => {
+          lanSession.setupMode = "network";
+          lanSession.mode = payload.mode || lanSession.mode;
+          lanSession.playerId = Number(payload.playerId);
+          lanSession.port = Number(payload.port) || lanSession.port;
+          lanSession.addresses = payload.addresses || lanSession.addresses;
+          lanSession.connected = true;
+          lanSession.error = "";
+          lanSession.message = lanSession.mode === "host"
+            ? "Same Network host is ready."
+            : `Connected as Player ${lanSession.playerId + 1}. Waiting for the host.`;
+          updateLanSetupStatus();
+          renderStatus();
+        }),
+        lan.onStatus(payload => {
+          if (payload.mode) lanSession.mode = payload.mode;
+          if (lanSession.mode !== "local") lanSession.setupMode = "network";
+          lanSession.participants = payload.participants || [];
+          lanSession.connected = !payload.disconnected;
+          if (payload.disconnected) lanSession.message = "Connection lost. Trying to reconnect...";
+          updateLanSetupStatus();
+          renderStatus();
+        }),
+        lan.onError(payload => {
+          lanSession.error = payload?.message || "LAN connection failed.";
+          lanSession.message = "";
+          updateLanSetupStatus();
+        }),
+        lan.onState(applyLanState)
+      );
+    }
+
+    function escapeLanText(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function updateLanSetupStatus() {
+      const status = document.getElementById("lanSetupStatus");
+      if (!status) return;
+      const networkSelected = lanSession.setupMode === "network";
+      document.getElementById("networkOptions")?.toggleAttribute("hidden", !networkSelected);
+      document.querySelectorAll("[data-testing-mode]").forEach(button => {
+        const active = button.dataset.testingMode === lanSession.setupMode;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      const connected = lanSession.participants.filter(participant => participant.connected);
+      const participantText = connected.length
+        ? connected.map(participant => `Player ${participant.playerId + 1}: ${escapeLanText(participant.name)}`).join("<br>")
+        : "";
+      const addressText = lanSession.mode === "host" && lanSession.addresses.length
+        ? `<strong>Share this address:</strong> ${lanSession.addresses.map(address => `${escapeLanText(address)}:${lanSession.port}`).join(" or ")}`
+        : "";
+      status.classList.toggle("error", Boolean(lanSession.error));
+      status.innerHTML = lanSession.error || [addressText, escapeLanText(lanSession.message), participantText].filter(Boolean).join("<br>") || "Choose Host Game or Join Game.";
+
+      connected.forEach(participant => {
+        const input = document.getElementById(`pname${participant.playerId}`);
+        if (input && participant.name) input.value = participant.name;
+      });
+      const clientWaiting = lanSession.mode === "client";
+      const networkNeedsHost = networkSelected && lanSession.mode !== "host";
+      ["playerCount", "workers-per-round", "round-limit", "startGame"].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.disabled = clientWaiting || (id === "startGame" && networkNeedsHost);
+      });
+      document.querySelectorAll("#nameInputs input, #nameInputs select, .setup-resource-grid input").forEach(element => {
+        element.disabled = clientWaiting;
+      });
+      const startButton = document.getElementById("startGame");
+      if (startButton) startButton.textContent = networkSelected ? "Start Same Network Game" : "Start Shared Screen Game";
+    }
+
+    async function useSharedScreenMode() {
+      if (lanSession.mode !== "local") await window.tidesDesktop?.lan?.disconnect();
+      Object.assign(lanSession, {
+        setupMode: "shared",
+        mode: "local",
+        playerId: null,
+        addresses: [],
+        participants: [],
+        connected: false,
+        message: "Pass the computer when the active player changes.",
+        error: "",
+        lastPublishedState: ""
+      });
+      updateLanSetupStatus();
+      renderStatus();
+    }
+
+    function applyLanState(payload) {
+      if (!payload?.game || !Array.isArray(payload.game.players)) return;
+      lanSession.applyingState = true;
+      try {
+        if (botTurnTimer) window.clearTimeout(botTurnTimer);
+        botTurnTimer = null;
+        botActing = false;
+        pendingShieldDone = null;
+        pendingReserveDone = null;
+        pendingRelocateDone = null;
+        pendingMapChoiceHandler = null;
+        pendingTileDone = null;
+        pendingCopyDone = null;
+        contractOverflowPlayerIds.clear();
+        contractOverflowScheduled = false;
+        closeModal();
+        Object.assign(game, payload.game);
+        lanSession.lastPublishedState = JSON.stringify(game);
+        render();
+      } finally {
+        lanSession.applyingState = false;
+      }
+    }
+
+    function publishLanState() {
+      if (lanSession.mode === "local" || lanSession.applyingState || game.phase === "setup" || !window.tidesDesktop?.lan) return;
+      const serialized = JSON.stringify(game);
+      if (serialized === lanSession.lastPublishedState) return;
+      lanSession.lastPublishedState = serialized;
+      window.tidesDesktop.lan.publish(JSON.parse(serialized));
+    }
+
+    function lanDeviceCanControlPlayer(playerId) {
+      if (lanSession.mode === "local") return true;
+      if (Number(lanSession.playerId) === Number(playerId)) return true;
+      return lanSession.mode === "host" && Boolean(game.players[playerId]?.isBot);
+    }
+
+    function lanDeviceCanControlCurrentAction() {
+      if (lanSession.mode === "local") return true;
+      if (["disaster", "cleanup", "gameEnd"].includes(game.phase)) return lanSession.mode === "host";
+      return lanDeviceCanControlPlayer(game.currentPlayerIndex);
+    }
+
+    function isLanReadOnlyTurn() {
+      return lanSession.mode !== "local" && !lanDeviceCanControlCurrentAction();
+    }
+
     function renderSetup() {
       return `
         <section class="setup">
@@ -3496,6 +3762,34 @@
                 <p>You are not sensible villagers. You are ambitious island leaders sending brave little workers into forests, shores, oceans, and suspiciously rumbling mountains to build glory before the next disaster redecorates the map.</p>
                 <p>Gather resources, build useful places, claim contracts, annoy your friends politely, and try to leave the island with the most ${resourceIcons.vp} Renown. If the island survives, wonderful. If not, at least the paperwork was dramatic.</p>
               </div>
+
+              ${window.tidesDesktop?.lan ? `
+                <div class="lan-setup">
+                  <h3>Testing Mode</h3>
+                  <div class="testing-mode-selector" role="group" aria-label="Testing mode">
+                    <button type="button" data-testing-mode="shared">Shared Screen</button>
+                    <button type="button" data-testing-mode="network">Same Network</button>
+                  </div>
+                  <div class="network-options" id="networkOptions" hidden>
+                    <div class="lan-setup-grid">
+                      <label>Your Name
+                        <input id="lanPlayerName" maxlength="40" value="Network Player">
+                      </label>
+                      <div class="lan-setup-actions">
+                        <button id="hostLanGame" type="button">Host Game</button>
+                        <button id="disconnectLanGame" type="button">Leave Network</button>
+                      </div>
+                      <label class="lan-wide">Host Address
+                        <input id="lanHostAddress" inputmode="decimal" placeholder="192.168.1.25 or 192.168.1.25:41721">
+                      </label>
+                      <div class="lan-setup-actions lan-wide">
+                        <button id="joinLanGame" type="button">Join Game</button>
+                      </div>
+                    </div>
+                    <div class="lan-setup-status" id="lanSetupStatus"></div>
+                  </div>
+                </div>
+              ` : ""}
 
               <div class="setup-select-row">
                 <label>Player Count
@@ -3572,6 +3866,9 @@
 
               <h3>Setup</h3>
               <ol>
+                <li><strong>Shared Screen</strong>: all players use one computer and pass control when the active player changes.</li>
+                <li><strong>Same Network</strong>: separate computers connect through the same Wi-Fi network or wired router. One computer hosts and shares its displayed address; the others join that address.</li>
+                <li>The host controls Player 1. Joining computers receive Player 2, Player 3, and Player 4 seats in connection order.</li>
                 <li>Choose 2, 3, or 4 players and enter player names.</li>
                 <li>Set each player as Human or Bot. Bot players will auto-play their turns.</li>
                 <li>Choose the game length: 12, 18, or 24 rounds.</li>
@@ -3743,12 +4040,65 @@
       };
       count.addEventListener("change", drawNames);
       drawNames();
+      document.querySelectorAll("[data-testing-mode]").forEach(button => {
+        button.addEventListener("click", async () => {
+          if (button.dataset.testingMode === "shared") {
+            await useSharedScreenMode();
+            return;
+          }
+          lanSession.setupMode = "network";
+          lanSession.message = lanSession.mode === "local" ? "Choose Host Game or enter the host address and Join Game." : lanSession.message;
+          lanSession.error = "";
+          updateLanSetupStatus();
+        });
+      });
+      document.getElementById("hostLanGame")?.addEventListener("click", async () => {
+        const name = document.getElementById("lanPlayerName")?.value.trim() || document.getElementById("pname0")?.value.trim() || "Host";
+        lanSession.error = "";
+        lanSession.message = "Starting LAN host...";
+        updateLanSetupStatus();
+        try {
+          await window.tidesDesktop.lan.startHost({ name, port: lanSession.port });
+          const playerName = document.getElementById("pname0");
+          if (playerName) playerName.value = name;
+        } catch (error) {
+          lanSession.error = `Could not host LAN game: ${error.message}`;
+          updateLanSetupStatus();
+        }
+      });
+      document.getElementById("joinLanGame")?.addEventListener("click", async () => {
+        const host = document.getElementById("lanHostAddress")?.value.trim();
+        const name = document.getElementById("lanPlayerName")?.value.trim() || "LAN Player";
+        lanSession.error = "";
+        lanSession.message = "Connecting to host...";
+        updateLanSetupStatus();
+        try {
+          await window.tidesDesktop.lan.join({ host, name });
+        } catch (error) {
+          lanSession.error = `Could not join LAN game: ${error.message}`;
+          updateLanSetupStatus();
+        }
+      });
+      document.getElementById("disconnectLanGame")?.addEventListener("click", async () => {
+        await useSharedScreenMode();
+      });
       document.getElementById("startGame").addEventListener("click", () => {
+        if (lanSession.mode === "client" || (lanSession.setupMode === "network" && lanSession.mode !== "host")) return;
         unlockAudio();
         playSfx("ui");
+        const connectedSeats = lanSession.mode === "host"
+          ? lanSession.participants.filter(participant => participant.connected).map(participant => participant.playerId)
+          : [];
+        const requiredPlayers = connectedSeats.length ? Math.max(...connectedSeats) + 1 : 0;
+        if (requiredPlayers > Number(count.value)) {
+          count.value = String(requiredPlayers);
+          drawNames();
+          updateLanSetupStatus();
+        }
         const n = Number(count.value);
         const names = Array.from({ length: n }, (_, i) => document.getElementById(`pname${i}`).value.trim());
-        const botFlags = Array.from({ length: n }, (_, i) => document.getElementById(`prole${i}`).value === "bot");
+        const connectedSeatSet = new Set(connectedSeats);
+        const botFlags = Array.from({ length: n }, (_, i) => !connectedSeatSet.has(i) && document.getElementById(`prole${i}`).value === "bot");
         const startingResources = Object.fromEntries(
           ["amber", "pearl", "crystal", "shell", "sigils", "relics"].map(resource => [
             resource,
@@ -7455,6 +7805,7 @@
     function attachGameEvents() {
       ensureGlobalBuildChoiceHandler();
       const handleMarketBuildChoice = event => {
+        if (!lanDeviceCanControlCurrentAction()) return;
         const target = closestEventElement(event.target, ".market-build-choice, .build-choice-card");
         const market = document.querySelector(".building-market");
         if (!target || !market?.contains(target) || !game.pendingBuildAction) return;
@@ -7472,6 +7823,7 @@
           unlockAudio();
           const el = event.currentTarget;
           const action = el.dataset.action;
+          if (!lanDeviceCanControlCurrentAction() && action !== "destroyedBuildings") return;
           if (el.classList.contains("market-build-choice")) return;
           if (game.awaitingEndTurn && !["viewPlayerContracts", "destroyedBuildings", "endTurn", "chooseMapTarget", "chooseMarketBuilding", "freeAnyTrade", "freeSameToSigil", "freeSigilsToRelic"].includes(action)) return;
           if (game.phase === "workerPlacement" && game.pendingShieldPlacement && action !== "chooseShieldTarget" && action !== "finishShieldPlacement") return;
@@ -7521,6 +7873,7 @@
       if (window.__tidesBuildChoiceHandlerAttached) return;
       window.__tidesBuildChoiceHandlerAttached = true;
       document.addEventListener("click", event => {
+        if (!lanDeviceCanControlCurrentAction()) return;
         const target = closestEventElement(event.target, ".market-build-choice, .build-choice-card");
         const market = target?.closest?.(".building-market");
         if (!target || !market || !game.pendingBuildAction) return;
@@ -7560,6 +7913,7 @@
     }
 
     function shouldRunBotTurn() {
+      if (lanSession.mode === "client") return false;
       if (botActing || game.phase === "setup" || game.phase === "gameEnd" || isModalOpen()) return false;
       if (allPlayersAreBots() && game.phase === "disaster") return true;
       if (allPlayersAreBots() && game.phase === "cleanup" && game.disasterReadyForNext) return true;
@@ -12381,6 +12735,7 @@
       if (event.target.id === "modalBackdrop" && event.currentTarget.dataset.closeOnBackdrop !== "false") closeModal();
     });
 
+    initializeLanBridge();
     render();
   </script>
 </body>

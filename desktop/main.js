@@ -1,8 +1,10 @@
 const path = require("path");
 const { app, BrowserWindow, ipcMain, shell } = require("electron");
+const { createLanController } = require("./lan");
 
 const appId = "com.filip.tidesofruin";
 let mainWindow = null;
+let lanController = null;
 
 app.setAppUserModelId(appId);
 
@@ -53,10 +55,40 @@ function createWindow() {
   mainWindow.on("closed", () => {
     mainWindow = null;
   });
+
+  if (!lanController) {
+    lanController = createLanController((channel, payload) => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
+    });
+  }
+}
+
+function trustedRenderer(event) {
+  return Boolean(event.senderFrame?.url?.startsWith("file://"));
 }
 
 ipcMain.on("app:quit", event => {
-  if (event.senderFrame?.url?.startsWith("file://")) app.quit();
+  if (trustedRenderer(event)) app.quit();
+});
+
+ipcMain.handle("lan:start-host", async (event, options) => {
+  if (!trustedRenderer(event)) throw new Error("Untrusted LAN host request.");
+  return lanController.startHost(options);
+});
+
+ipcMain.handle("lan:join", async (event, options) => {
+  if (!trustedRenderer(event)) throw new Error("Untrusted LAN join request.");
+  return lanController.join(options);
+});
+
+ipcMain.handle("lan:disconnect", async event => {
+  if (!trustedRenderer(event)) throw new Error("Untrusted LAN disconnect request.");
+  await lanController.stop();
+  return { mode: "local" };
+});
+
+ipcMain.on("lan:publish", (event, game) => {
+  if (trustedRenderer(event)) lanController.publish(game);
 });
 
 const hasLock = app.requestSingleInstanceLock();
@@ -77,5 +109,9 @@ if (!hasLock) {
 
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();
+  });
+
+  app.on("before-quit", () => {
+    lanController?.stop();
   });
 }
