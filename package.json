@@ -12,6 +12,7 @@
   },
   "scripts": {
     "start": "electron .",
+    "rulebook:pdf": "electron desktop/export-rulebook.js",
     "build:win": "electron-builder --win nsis portable --x64",
     "build:mac": "electron-builder --mac pkg --universal"
   },

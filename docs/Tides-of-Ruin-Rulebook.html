@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tides of Ruin Rulebook</title>
+  <style>
+    :root {
+      --ink: #28231e;
+      --muted: #756854;
+      --paper: #f6efdd;
+      --paper-deep: #ead9b8;
+      --line: #5a4432;
+      --ocean: #2e86ab;
+      --forest: #5e9c45;
+      --shore: #d3a62d;
+      --mountain: #8f989c;
+      --danger: #9f4339;
+      --gold: #d4a72c;
+    }
+
+    * { box-sizing: border-box; }
+
+    @page {
+      size: A4;
+      margin: 15mm 14mm 17mm;
+    }
+
+    @media screen {
+      .cover { min-height: 100vh !important; }
+    }
+
+    html {
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.38;
+    }
+
+    body { margin: 0; }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: #392d24;
+      font-family: Georgia, "Times New Roman", serif;
+      break-after: avoid;
+    }
+
+    h1 { font-size: 27pt; line-height: 1.05; }
+    h2 {
+      margin: 0 0 4mm;
+      padding-bottom: 2mm;
+      border-bottom: 2px solid var(--line);
+      font-size: 19pt;
+    }
+    h3 { margin: 4mm 0 2mm; font-size: 13.5pt; }
+    h4 { margin: 3mm 0 1mm; font-size: 11pt; }
+    p { margin: 0 0 2.5mm; }
+    ul, ol { margin: 1.5mm 0 3mm; padding-left: 5.5mm; }
+    li { margin: 0 0 1mm; }
+    strong { color: #3f3024; }
+
+    .cover {
+      min-height: 252mm;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      overflow: hidden;
+      border: 3px solid #3e3026;
+      background:
+        radial-gradient(circle at 50% 32%, rgba(255,255,255,.22), transparent 29%),
+        linear-gradient(150deg, #2e86ab 0 28%, #5e9c45 28% 52%, #d3a62d 52% 70%, #8f989c 70% 100%);
+      color: #fffaf0;
+      break-after: page;
+    }
+
+    .cover-main {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      padding: 18mm 16mm 8mm;
+      text-align: center;
+    }
+
+    .cover-logo {
+      width: 73mm;
+      height: 73mm;
+      margin-bottom: 9mm;
+      filter: drop-shadow(0 4mm 5mm rgba(27,20,15,.28));
+    }
+
+    .cover h1 {
+      color: #fffaf0;
+      font-size: 39pt;
+      letter-spacing: .02em;
+      text-shadow: 0 2px 0 rgba(31,22,16,.45);
+    }
+
+    .cover-tagline {
+      width: 80%;
+      margin: 5mm auto 0;
+      font: italic 15pt Georgia, serif;
+    }
+
+    .cover-meta {
+      display: flex;
+      justify-content: center;
+      gap: 4mm;
+      margin-top: 9mm;
+      flex-wrap: wrap;
+    }
+
+    .cover-meta span {
+      border: 1px solid rgba(255,255,255,.75);
+      padding: 2mm 4mm;
+      background: rgba(44,32,24,.28);
+      font-weight: 700;
+    }
+
+    .cover-foot {
+      padding: 6mm 10mm;
+      background: rgba(42,31,23,.8);
+      text-align: center;
+      font-size: 9pt;
+    }
+
+    .chapter { break-before: page; }
+    .chapter:first-of-type { break-before: auto; }
+    .chapter-kicker {
+      margin-bottom: 1mm;
+      color: var(--muted);
+      font-size: 8.5pt;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .lead {
+      font: 12pt/1.45 Georgia, serif;
+      color: #4e4033;
+    }
+
+    .columns-2 { columns: 2; column-gap: 8mm; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+
+    .panel, .example, .warning, .rule-summary {
+      margin: 3mm 0;
+      padding: 3.5mm;
+      border: 1px solid #8b755b;
+      background: rgba(255,255,255,.46);
+      break-inside: avoid;
+    }
+
+    .panel h3, .panel h4 { margin-top: 0; }
+    .example { border-left: 4px solid var(--ocean); }
+    .warning { border-left: 4px solid var(--danger); background: #f3e1d8; }
+    .rule-summary { border-left: 4px solid var(--gold); background: #f5e8bb; }
+
+    .callout-title {
+      margin-bottom: 1.5mm;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: 8.5pt;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.5mm;
+      margin: 4mm 0;
+    }
+
+    .fact {
+      padding: 3mm 2mm;
+      border-top: 4px solid var(--ocean);
+      background: #fffaf0;
+      text-align: center;
+    }
+
+    .fact b { display: block; font: 16pt Georgia, serif; }
+    .fact small { color: var(--muted); text-transform: uppercase; }
+
+    .contents {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2mm 8mm;
+      margin-top: 5mm;
+      counter-reset: contents;
+    }
+
+    .contents div {
+      display: flex;
+      gap: 2mm;
+      padding: 1.7mm 0;
+      border-bottom: 1px dotted #a08b70;
+    }
+
+    .contents b { min-width: 7mm; color: var(--ocean); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2mm 0 4mm;
+      font-size: 8.8pt;
+    }
+
+    th, td {
+      padding: 1.7mm 2mm;
+      border: 1px solid #9a8469;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #4c3d31; color: #fffaf0; }
+    tr { break-inside: avoid; }
+    tbody tr:nth-child(even) { background: rgba(255,255,255,.38); }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5mm;
+    }
+
+    .icon-row {
+      display: grid;
+      grid-template-columns: 11mm 1fr;
+      gap: 2mm;
+      align-items: center;
+      min-height: 13mm;
+      padding: 2mm;
+      border: 1px solid #aa9274;
+      background: rgba(255,255,255,.38);
+      break-inside: avoid;
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 10mm;
+      height: 10mm;
+      border: 1.5px solid #46362b;
+      border-radius: 50%;
+      background: #fffaf0;
+      font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+      font-size: 17pt;
+      line-height: 1;
+    }
+
+    .terrain {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.2mm;
+      margin: .5mm 1mm .5mm 0;
+      padding: 1mm 2mm;
+      border: 1px solid #4d4036;
+      color: #201b17;
+      font-weight: 800;
+    }
+
+    .forest { background: #a9d49b; }
+    .ocean { background: #94c8db; }
+    .shore { background: #edd27b; }
+    .mountain { background: #c7cdcf; }
+
+    .board-diagram {
+      display: grid;
+      grid-template-columns: 112mm 1fr;
+      gap: 5mm;
+      align-items: center;
+      margin: 4mm 0;
+      break-inside: avoid;
+    }
+
+    .board-diagram svg { width: 110mm; height: 110mm; }
+
+    .step-list {
+      list-style: none;
+      padding: 0;
+      counter-reset: step;
+    }
+
+    .step-list > li {
+      position: relative;
+      min-height: 11mm;
+      margin: 0 0 2mm;
+      padding: 2.2mm 2.5mm 2.2mm 13mm;
+      border: 1px solid #9a8469;
+      background: rgba(255,255,255,.4);
+      counter-increment: step;
+      break-inside: avoid;
+    }
+
+    .step-list > li::before {
+      content: counter(step);
+      position: absolute;
+      left: 2.5mm;
+      top: 2mm;
+      display: grid;
+      place-items: center;
+      width: 7.5mm;
+      height: 7.5mm;
+      border-radius: 50%;
+      background: var(--ocean);
+      color: white;
+      font-weight: 900;
+    }
+
+    .match-card {
+      padding: 3mm;
+      border: 2px solid #675241;
+      background: #fffaf0;
+      break-inside: avoid;
+    }
+
+    .match-symbol { font: 24pt Georgia, serif; color: var(--ocean); }
+
+    .port-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2mm;
+      margin: 3mm 0;
+    }
+
+    .port {
+      min-height: 23mm;
+      padding: 2mm;
+      border: 2px solid #4b3a2d;
+      background: #fffaf0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .port b { display: block; margin-bottom: 1mm; }
+    .port-symbol { font: 20pt "Segoe UI Emoji", sans-serif; }
+
+    .phase-flow {
+      display: flex;
+      align-items: stretch;
+      gap: 1.5mm;
+      margin: 3mm 0;
+    }
+
+    .phase-flow div {
+      flex: 1;
+      padding: 3mm 2mm;
+      border: 1px solid #6c5846;
+      background: #fffaf0;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .phase-flow span { align-self: center; color: var(--ocean); font-size: 16pt; }
+
+    .faq dt {
+      margin-top: 3mm;
+      font-weight: 900;
+      color: #3e3026;
+      break-after: avoid;
+    }
+    .faq dd { margin: 1mm 0 0 0; padding-bottom: 2mm; border-bottom: 1px dotted #a08b70; }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+    }
+
+    .catalog-list {
+      columns: 2;
+      column-gap: 4mm;
+      font-size: 8.3pt;
+    }
+
+    .catalog-item {
+      padding: 1mm 0;
+      border-bottom: 1px dotted #aa9274;
+      break-inside: avoid;
+    }
+
+    .catalog-item b { display: inline-block; width: 9mm; color: var(--ocean); }
+
+    .fine-print { color: var(--muted); font-size: 8pt; }
+    .keep { break-inside: avoid; }
+    .page-break { break-before: page; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="cover-main">
+      <img class="cover-logo" src="../build/icon.svg" alt="Tides of Ruin island emblem">
+      <h1>Tides of Ruin</h1>
+      <div class="cover-tagline">Build your legacy on a doomed island. Survive the tides. Endure the ruin.</div>
+      <div class="cover-meta">
+        <span>2–4 Players</span>
+        <span>12 / 18 / 24 Rounds</span>
+        <span>Digital Prototype</span>
+      </div>
+    </div>
+    <div class="cover-foot">Complete Rulebook · Prototype Edition 1.1.1 · June 2026</div>
+  </section>
+
+  <section>
+    <div class="chapter-kicker">Welcome to the island</div>
+    <h2>Read This First</h2>
+    <p class="lead"><strong>Tides of Ruin</strong> is a competitive worker-placement game played on a circular island that physically changes as floods push inward and rockslides break outward. Build an economy, turn Buildings into shared action spaces, pursue Contracts, and decide how much risk your legacy can survive.</p>
+
+    <div class="facts">
+      <div class="fact"><b>2–4</b><small>Players</small></div>
+      <div class="fact"><b>18</b><small>Standard rounds</small></div>
+      <div class="fact"><b>3</b><small>Starting workers</small></div>
+      <div class="fact"><b>5</b><small>Starting storage</small></div>
+    </div>
+
+    <div class="rule-summary">
+      <div class="callout-title">The game in one breath</div>
+      Place one worker, resolve one Island action, optionally play Contracts, and pass the turn. When no player can place another worker, reveal exactly one Disaster. After the final Disaster, score Renown from tokens, surviving Buildings, Legacy Contracts, and converted Relics.
+    </div>
+
+    <h3>Contents</h3>
+    <div class="contents">
+      <div><b>01</b> Components and symbols</div><div><b>07</b> Buildings</div>
+      <div><b>02</b> Island anatomy</div><div><b>08</b> Contracts and Ports</div>
+      <div><b>03</b> Game setup</div><div><b>09</b> Disasters and Ruins</div>
+      <div><b>04</b> Round sequence</div><div><b>10</b> End game and scoring</div>
+      <div><b>05</b> Player turn</div><div><b>11</b> Digital modes and Bots</div>
+      <div><b>06</b> Island actions</div><div><b>12</b> Reference and card index</div>
+    </div>
+
+    <div class="warning">
+      <div class="callout-title">Prototype authority</div>
+      The digital implementation enforces legality and timing. If a card creates a specific exception, follow the card. If card text and this general rulebook conflict, the specific card text takes priority.
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 1</div>
+    <h2>Components and Symbols</h2>
+    <p>The digital app creates, shuffles, tracks, and stores all components automatically. These quantities describe the complete current prototype.</p>
+
+    <table>
+      <thead><tr><th>Component</th><th>Quantity</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Island board</td><td>1</td><td>Center Tower, three changeable rings, and four fixed Ports.</td></tr>
+        <tr><td>Changeable terrain tiles</td><td>12 positions</td><td>North, West, South, and East at levels 1–3.</td></tr>
+        <tr><td>Action spaces</td><td>29</td><td>1 Tower, 24 changeable-ring spaces, and 4 Ports.</td></tr>
+        <tr><td>Building cards</td><td>30 double-sided</td><td>Basic and upgraded sides; five begin in the Building Market.</td></tr>
+        <tr><td>Contract cards</td><td>160</td><td>40 Legacy, 40 Tide, 40 Anchor, and 40 Plot.</td></tr>
+        <tr><td>Disaster cards</td><td>24</td><td>3 of each direction/type combination.</td></tr>
+        <tr><td>Visible Contract offers</td><td>12</td><td>Three cards at each of the four Ports.</td></tr>
+        <tr><td>Player colors</td><td>4</td><td>Blue, red, green, and yellow.</td></tr>
+        <tr><td>Workers</td><td>Up to 6/player</td><td>Placed to take actions; destroyed workers are permanently lost.</td></tr>
+        <tr><td>Markers</td><td>As required</td><td>Crown, Shields, Reservations, Ruins, and ownership borders.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Resources</h3>
+    <div class="icon-grid">
+      <div class="icon-row"><span class="icon">🟠</span><div><strong>Amber</strong><br>Forest resource; engines, trade, and construction.</div></div>
+      <div class="icon-row"><span class="icon">⚪</span><div><strong>Pearl</strong><br>Ocean resource; trade, Ports, and flexibility.</div></div>
+      <div class="icon-row"><span class="icon">💎</span><div><strong>Crystal</strong><br>Mountain resource; advanced craft and control.</div></div>
+      <div class="icon-row"><span class="icon">🐚</span><div><strong>Shell</strong><br>Shore resource; protection, survival, and rebuilding.</div></div>
+      <div class="icon-row"><span class="icon">🌀</span><div><strong>Sigil</strong><br>Main currency for constructing Buildings and paying card costs.</div></div>
+      <div class="icon-row"><span class="icon">🧿</span><div><strong>Relic</strong><br>Ancient currency used mainly to upgrade Buildings.</div></div>
+      <div class="icon-row"><span class="icon">🌟</span><div><strong>Renown</strong><br>Victory points. The highest total wins.</div></div>
+      <div class="icon-row"><span class="icon">👤</span><div><strong>Worker</strong><br>Your action piece. Player workers appear in player colors.</div></div>
+    </div>
+
+    <h3>Terrain</h3>
+    <p><span class="terrain mountain">M · Mountain</span><span class="terrain forest">F · Forest</span><span class="terrain shore">S · Shore</span><span class="terrain ocean">O · Ocean</span></p>
+    <p>A tile may contain one, two, three, or all four terrain types. Multi-terrain tiles are one tile divided radially; they are not separate spaces.</p>
+
+    <h3>Common Interface Symbols</h3>
+    <table>
+      <tbody>
+        <tr><td>⚒️</td><td>Build</td><td>👑</td><td>Crown / first player next round</td></tr>
+        <tr><td>⮝</td><td>Upgrade</td><td>🛡️</td><td>Shield</td></tr>
+        <tr><td>🔒</td><td>Reservation</td><td>💥</td><td>Destroyed Building</td></tr>
+        <tr><td>👁️</td><td>Inspect card</td><td>✹</td><td>Ruin action space</td></tr>
+        <tr><td>📦</td><td>Any basic resource</td><td>⚱️</td><td>Storage capacity for every stored resource</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 2</div>
+    <h2>The Island</h2>
+    <div class="board-diagram">
+      <svg viewBox="0 0 500 500" role="img" aria-label="Island ring diagram">
+        <circle cx="250" cy="250" r="238" fill="#2e86ab" stroke="#493629" stroke-width="12"/>
+        <circle cx="250" cy="250" r="190" fill="#d8b94f" stroke="#2b241f" stroke-width="4"/>
+        <circle cx="250" cy="250" r="140" fill="#8fc276" stroke="#2b241f" stroke-width="4"/>
+        <circle cx="250" cy="250" r="90" fill="#aeb6b9" stroke="#2b241f" stroke-width="4"/>
+        <circle cx="250" cy="250" r="42" fill="#e8e3d7" stroke="#2b241f" stroke-width="4"/>
+        <path d="M250 12V488M12 250H488" stroke="#2b241f" stroke-width="3"/>
+        <text x="250" y="32" text-anchor="middle" font-size="18" font-weight="bold">NORTH</text>
+        <text x="468" y="244" text-anchor="middle" font-size="18" font-weight="bold" transform="rotate(90 468 244)">EAST</text>
+        <text x="250" y="480" text-anchor="middle" font-size="18" font-weight="bold">SOUTH</text>
+        <text x="32" y="250" text-anchor="middle" font-size="18" font-weight="bold" transform="rotate(-90 32 250)">WEST</text>
+        <text x="250" y="256" text-anchor="middle" font-size="17" font-weight="bold">TOWER</text>
+        <text x="250" y="179" text-anchor="middle" font-size="15" font-weight="bold">RING 1</text>
+        <text x="250" y="130" text-anchor="middle" font-size="15" font-weight="bold">RING 2</text>
+        <text x="250" y="80" text-anchor="middle" font-size="15" font-weight="bold">RING 3</text>
+        <text x="250" y="52" text-anchor="middle" font-size="15" font-weight="bold" fill="white">PORTS</text>
+      </svg>
+      <div>
+        <h3>Five circular levels</h3>
+        <ol>
+          <li><strong>Center:</strong> fixed Tower of Omens.</li>
+          <li><strong>Ring 1:</strong> four Mountain–Forest base tiles; one action space each.</li>
+          <li><strong>Ring 2:</strong> four Forest base tiles; two action spaces each.</li>
+          <li><strong>Ring 3:</strong> four Shore base tiles; three action spaces each.</li>
+          <li><strong>Outer ring:</strong> four fixed Ocean Ports; one action space each.</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3>Tile names and sectors</h3>
+    <p>Every changeable tile combines a direction and a level: <strong>N1</strong> is North Ring 1, <strong>W3</strong> is West Ring 3, and so on. Ring 2 spaces add <strong>a/b</strong>; Ring 3 spaces add <strong>a/b/c</strong>. A Disaster changes the entire tile and every action space bound to it.</p>
+
+    <div class="port-strip">
+      <div class="port"><span class="port-symbol">🪶</span><b>North</b>Legacy Port</div>
+      <div class="port"><span class="port-symbol">🌊</span><b>West</b>Tide Port</div>
+      <div class="port"><span class="port-symbol">⚓</span><b>South</b>Anchor Port</div>
+      <div class="port"><span class="port-symbol">🎯</span><b>East</b>Plot Port</div>
+    </div>
+
+    <div class="panel">
+      <h3>Action-space anatomy</h3>
+      <p>The square background shows the tile’s action terrain. The central circular Worker Place receives the worker. Action buttons touch the upper and lower edges. On changeable base tiles, the Build action is above the Worker Place and the resource action is below it. A Building replaces the standard action square with its own action, ownership border, inspection badge, and possible upgrade control.</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 3</div>
+    <h2>Setup</h2>
+    <ol class="step-list">
+      <li><strong>Choose a testing mode.</strong> Shared Screen is pass-and-play on one computer. Same Network gives each human a separate computer on the same Wi-Fi or wired router.</li>
+      <li><strong>Choose 2–4 players.</strong> Enter names and assign each unconnected seat as Human or Bot. In Same Network mode, connected seats are Human automatically.</li>
+      <li><strong>Choose game length.</strong> Standard prototype: 18 rounds. Short: 12. Extended: 24.</li>
+      <li><strong>Choose worker growth.</strong> Standard prototype: gain 1 worker every 6 rounds. Other options are 0, 4, 8, or 12 rounds.</li>
+      <li><strong>Give starting supplies.</strong> Each player begins with 3 workers, 1 Amber, 1 Pearl, 1 Crystal, 1 Shell, 3 Sigils, and 0 Relics.</li>
+      <li><strong>Prepare cards.</strong> Shuffle the 30 Building cards and reveal 5. Shuffle each 40-card Contract deck and reveal 3 at its Port. Shuffle the 24-card Disaster deck facedown.</li>
+      <li><strong>Begin Round 1.</strong> Player 1 begins with the Crown unless another setup effect says otherwise.</li>
+    </ol>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Storage at setup</h3>
+        <p>Every player begins with <strong>⚱️5</strong>. This means each of Amber, Pearl, Crystal, Shell, Sigils, and Relics has an individual capacity of 5. Excess starting resources are discarded.</p>
+      </div>
+      <div class="panel">
+        <h3>Worker supply</h3>
+        <p>A player may own at most <strong>6 workers total</strong>, counting available workers and workers already placed on the Island. A gain above 6 is ignored.</p>
+      </div>
+    </div>
+
+    <h3>Same Network setup</h3>
+    <ol>
+      <li>All computers join the same Wi-Fi network or local router.</li>
+      <li>Player 1 selects <strong>Same Network → Host Game</strong> and shares the displayed address.</li>
+      <li>Other players select <strong>Same Network → Join Game</strong> and enter that address.</li>
+      <li>Joining computers receive Player 2, 3, and 4 in connection order.</li>
+      <li>The host starts the game, resolves Disaster controls, and runs Bots. The host app must stay open.</li>
+    </ol>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 4</div>
+    <h2>Round Sequence</h2>
+    <div class="phase-flow">
+      <div>Worker turns</div><span>→</span><div>Contract window</div><span>→</span><div>One Disaster</div><span>→</span><div>Cleanup</div>
+    </div>
+
+    <ol class="step-list">
+      <li><strong>Crown player begins.</strong> Turns proceed clockwise among players who still have a legal worker action.</li>
+      <li><strong>Place workers one at a time.</strong> On each turn, use free actions as desired, place exactly one worker, and fully resolve that action.</li>
+      <li><strong>Play optional cards.</strong> If playable Contracts remain after the action, play any desired cards or select End Turn.</li>
+      <li><strong>Skip blocked players.</strong> A player with workers but no legal Island action is passed automatically.</li>
+      <li><strong>Resolve one Disaster.</strong> When no player has a usable worker action, reveal and resolve only the top Disaster card.</li>
+      <li><strong>Clean up.</strong> Return surviving placed workers, clear normal Reservations and temporary effects, advance the round, and begin with the Crown holder.</li>
+    </ol>
+
+    <h3>Worker growth</h3>
+    <p>At the beginning of each round divisible by the chosen 👤/R interval, every player gains 1 worker, up to the 6-worker limit. Effects marked <strong>✚👤</strong> trigger whenever that player actually gains a worker, whether from round timing or a card.</p>
+
+    <h3>The Crown</h3>
+    <p>The Crown identifies the first player for the <em>next</em> round. Taking the Crown does not interrupt the current turn order. At cleanup, the Crown holder becomes the new starting player.</p>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 5</div>
+    <h2>Your Turn</h2>
+    <ol class="step-list">
+      <li><strong>Review your engine.</strong> Check available workers, storage, current resources, playable Contracts, Building opportunities, and the known Disaster information.</li>
+      <li><strong>Use free actions.</strong> You may repeat legal free trades while you can pay. They do not require a worker.</li>
+      <li><strong>Choose one legal action space.</strong> It must be unoccupied, not reserved by another player, and not blocked by an effect.</li>
+      <li><strong>Place one worker.</strong> Move one available worker from your supply to that Worker Place. A worker remains until cleanup unless returned or destroyed.</li>
+      <li><strong>Resolve the action completely.</strong> Pay costs first, then gain benefits and resolve choices. Resources never drop below zero.</li>
+      <li><strong>Resolve ownership.</strong> If you used a Building, its owner receives the printed ownership bonus, even when the owner used their own Building.</li>
+      <li><strong>Finish your card window.</strong> Play legal Tide, Anchor, or Plot cards from Hand. End Turn when finished.</li>
+    </ol>
+
+    <h3>Free actions</h3>
+    <table>
+      <thead><tr><th>Trade</th><th>Result</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>3 any basic resources</td><td>Gain 1 basic resource of your choice</td><td>The three paid resources may be mixed.</td></tr>
+        <tr><td>3 matching basic resources</td><td>Gain 1🌀</td><td>All three must be Amber, Pearl, Crystal, or Shell of the same type.</td></tr>
+        <tr><td>2🌀</td><td>Gain 1🧿</td><td>Useful for preparing Building upgrades.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="rule-summary"><strong>No legal placement?</strong> Your turn is skipped. Having an available worker does not force an illegal or impossible action.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 6</div>
+    <h2>Island Actions</h2>
+    <div class="grid-2">
+      <div class="panel"><h3>Gather resources</h3><p>Gain every resource shown on the button, subject to storage capacity. Multi-icon actions grant each depicted resource.</p></div>
+      <div class="panel"><h3>Build ⚒️</h3><p>Select an affordable highlighted card from the Building Market that has a legal terrain relationship with the chosen action space.</p></div>
+      <div class="panel"><h3>Use a Building</h3><p>Resolve the action printed on its current side. Then give the owner the ownership bonus printed on that side.</p></div>
+      <div class="panel"><h3>Claim a Contract</h3><p>Use the matching Port, inspect its three visible cards, and take one. The Port refills from its deck.</p></div>
+      <div class="panel"><h3>Tower of Omens</h3><p>Take the Crown for next round and privately inspect the top Disaster card.</p></div>
+      <div class="panel"><h3>Ruin ✹</h3><p>Choose its Relic action or build there while paying the Ruin’s additional Sigil surcharge.</p></div>
+    </div>
+
+    <h3>Reservations 🔒</h3>
+    <ul>
+      <li>A Reservation may be placed only on a free, changeable action space without a Building.</li>
+      <li>Only its owner may use the reserved action space.</li>
+      <li>The Reservation is consumed when its owner successfully places a worker there.</li>
+      <li>Normal Reservations clear during cleanup. The A19 Reserve Charter may preserve one.</li>
+      <li>A Disaster changing that tile removes its Reservations.</li>
+    </ul>
+
+    <h3>Shields 🛡️</h3>
+    <ul>
+      <li>A Shield belongs to one Building and protects it from one Disaster.</li>
+      <li>When hit, remove the Shield; the Building survives.</li>
+      <li>The tile still changes and any worker on it is still destroyed.</li>
+      <li>Unless an effect says otherwise, Shields remain until used or removed.</li>
+    </ul>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 7</div>
+    <h2>Buildings</h2>
+    <p class="lead">Buildings are both investments and public action spaces. Your rivals may use them, but their visits pay you an ownership bonus.</p>
+
+    <h3>Building a card</h3>
+    <ol>
+      <li>Choose a visible Build action. The app shows only Build actions that currently have at least one affordable legal Market card.</li>
+      <li>Select the Build action space. Valid Market cards become highlighted and receive a ⚒️ button.</li>
+      <li>Select one card, pay its modified Sigil cost, and remove it from the Market.</li>
+      <li>Place your colored worker and ownership border on that action space.</li>
+      <li>The Building replaces the standard action. Refill the Market to 5 cards.</li>
+    </ol>
+
+    <h3>Terrain matching</h3>
+    <div class="grid-3">
+      <div class="match-card"><div class="match-symbol">≡</div><h3>Exact Match</h3><p>Tile and Building have exactly the same terrains.</p><p><strong>Build:</strong> −1🌀<br><strong>Upgrade:</strong> −1🧿<br><strong>Upgrade Renown:</strong> +1🌟<br><strong>Survival:</strong> +1🌟</p></div>
+      <div class="match-card"><div class="match-symbol">⊃</div><h3>Expanded Match</h3><p>The tile contains all required terrains plus one or more extra terrains.</p><p><strong>Costs and Renown:</strong> use the printed values.</p></div>
+      <div class="match-card"><div class="match-symbol">⊂N</div><h3>Reduced Match</h3><p>The tile shares at least one required terrain but is missing N required terrains.</p><p><strong>Build:</strong> +N🌀<br><strong>Upgrade:</strong> +N🧿<br><strong>Upgrade Renown:</strong> −N🌟<br><strong>Survival:</strong> −N🌟</p></div>
+    </div>
+
+    <div class="example">
+      <div class="callout-title">Example: three-terrain Building</div>
+      A Mountain–Forest–Shore Building on Mountain–Forest–Shore is <strong>≡</strong>. On a four-terrain tile it is <strong>⊃</strong>. On Mountain–Forest it is <strong>⊂1</strong>; on Mountain alone it is <strong>⊂2</strong>. Single-terrain Buildings never use Reduced Match.
+    </div>
+
+    <h3>Upgrading ⮝</h3>
+    <p>Only the owner may upgrade a Building. Pay its modified Relic cost, flip it to the upgraded side, and immediately gain its modified Upgrade Renown. Use its upgraded action and ownership bonus from then on. Upgrade and Survival Renown cannot be reduced below zero.</p>
+
+    <h3>Storage from Buildings</h3>
+    <p>Your capacity for <em>every</em> stored resource equals:</p>
+    <div class="rule-summary"><strong>Storage capacity = 5 + surviving Buildings + upgraded surviving Buildings</strong></div>
+    <p>Thus each normal Building gives +1 capacity and each upgraded Building gives +2 total capacity. Whenever capacity falls, trim every over-capacity resource immediately; excess is lost.</p>
+
+    <h3>Accumulation and ownership</h3>
+    <ul>
+      <li>Accumulating Buildings add their printed amount each round until someone uses the action and collects the pool.</li>
+      <li>Ownership bonuses trigger after another player or the owner uses the Building.</li>
+      <li>A Building action can normally be used once per round because its Worker Place becomes occupied.</li>
+      <li>Card effects may move, copy, shield, rebuild, reserve, or otherwise alter Buildings; resolve their explicit instructions.</li>
+    </ul>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 8</div>
+    <h2>Contracts and Ports</h2>
+    <p>All Contracts first enter <strong>Hand</strong>. Legacy cards remain there for final scoring. Other types may later move to <strong>In Play</strong>.</p>
+
+    <div class="port-strip">
+      <div class="port"><span class="port-symbol">🪶</span><b>Legacy</b>End-game goals</div>
+      <div class="port"><span class="port-symbol">🌊</span><b>Tide</b>Immediate delivery</div>
+      <div class="port"><span class="port-symbol">⚓</span><b>Anchor</b>Permanent engine</div>
+      <div class="port"><span class="port-symbol">🎯</span><b>Plot</b>Player interaction</div>
+    </div>
+
+    <table>
+      <thead><tr><th>Type</th><th>How it works</th><th>After playing</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Legacy</strong></td><td>No play cost. Keep it secret in Hand and meet its end-game condition. Each card has a maximum score.</td><td>Scored after the final round, before automatic resource conversion where specified.</td></tr>
+        <tr><td><strong>Tide</strong></td><td>Satisfy or pay the Deliver requirement, gain the Reward and any ⚡ immediate Renown.</td><td>Moves to In Play faded; it remains a completed Tide for counting effects.</td></tr>
+        <tr><td><strong>Anchor</strong></td><td>Pay its cost and place it active in front of you. Its ongoing effect applies while active.</td><td>Remains active until deactivated or removed.</td></tr>
+        <tr><td><strong>Plot</strong></td><td>Pay its cost, choose a valid opponent, resolve the hostile effect, and apply the printed target Renown change.</td><td>Moves to In Play faded; it remains a played Plot for counting effects.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Card limits</h3>
+    <ul>
+      <li><strong>Hand:</strong> maximum 7 cards total.</li>
+      <li><strong>Legacy:</strong> maximum 5 Legacy cards in Hand.</li>
+      <li><strong>Active Anchors:</strong> maximum 5.</li>
+      <li>If taking a card exceeds a Hand or Legacy limit, choose a card to return to the bottom of its matching deck.</li>
+      <li>If playing a sixth Anchor, choose an active Anchor to deactivate. It stays faded in In Play and still counts as a played/owned Anchor for scoring and counting effects, but its ongoing effect stops.</li>
+    </ul>
+
+    <h3>Hidden and visible Contracts</h3>
+    <p>A visible Contract is one of the three face-up cards at its Port. A hidden Contract is drawn unseen from the top of the selected deck. Some Buildings let players combine visible choices with random hidden draws. Unchosen temporary reveals return to the bottom of their corresponding decks unless the card says otherwise.</p>
+
+    <div class="warning"><strong>Private information:</strong> a player’s Hand and private Disaster previews are intended for that player only. In Shared Screen mode, pass control without inspecting another player’s private cards.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 9</div>
+    <h2>Disasters, Destruction, and Ruins</h2>
+    <p class="lead">Exactly one Disaster resolves at the end of every round. Its direction chooses a sector; its type chooses the order in which that sector is consumed.</p>
+
+    <div class="grid-2">
+      <div class="panel"><h3>🪨 Rockslide</h3><p>Search from the center outward: level <strong>1 → 2 → 3</strong>. Change the first tile not already containing a Rockslide result.</p></div>
+      <div class="panel"><h3>🌊 Flood</h3><p>Search from the coast inward: level <strong>3 → 2 → 1</strong>. Change the first tile not already containing a Flood result.</p></div>
+    </div>
+
+    <h3>Resolving a Disaster</h3>
+    <ol class="step-list">
+      <li>Reveal the top Disaster card and identify its direction and type.</li>
+      <li>Search the three changeable tiles in the correct order.</li>
+      <li>Skip tiles that already contain that Disaster type or a completed mixed result.</li>
+      <li>Replace the first eligible tile. A Flood striking a Rockslide tile becomes a <strong>Flooded Rockslide</strong>; a Rockslide striking a Flood tile becomes a <strong>Rockslided Flood</strong>.</li>
+      <li>Replace the tile’s terrain and every bound standard action space completely.</li>
+      <li>Remove Reservations and destroy every worker on that tile.</li>
+      <li>Remove one Shield from each shielded Building there; shielded Buildings survive. Destroy every unshielded Building and create a Ruin in its action space.</li>
+      <li>Apply salvage, Renown loss, storage reduction, and overflow. Review the Disaster report, then begin cleanup.</li>
+    </ol>
+
+    <h3>Disaster terrain reference</h3>
+    <table>
+      <thead><tr><th>Result</th><th>Level 1</th><th>Level 2</th><th>Level 3</th></tr></thead>
+      <tbody>
+        <tr><td>Rockslide</td><td>Mountain</td><td>Mountain–Shore</td><td>Shore–Ocean</td></tr>
+        <tr><td>Flood</td><td>Shore–Forest</td><td>Forest–Ocean</td><td>Ocean</td></tr>
+        <tr><td>Rockslided Flood</td><td>Ocean–Mountain</td><td>Mountain–Shore–Ocean</td><td>Ocean–Shore–Forest</td></tr>
+        <tr><td>Flooded Rockslide</td><td>Shore–Forest–Mountain</td><td>Mountain–Forest–Ocean</td><td>Ocean–Shore–Forest–Mountain</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Destroyed workers</h3>
+    <p>A worker on the changed tile is returned to the general supply, not to its owner. The player permanently owns one fewer worker unless a later effect recruits another.</p>
+
+    <h3>Building salvage</h3>
+    <table>
+      <thead><tr><th>Printed Building terrain</th><th>Normal Building</th><th>Upgraded Building</th></tr></thead>
+      <tbody>
+        <tr><td>Forest</td><td>1🟠</td><td>2🟠</td></tr>
+        <tr><td>Ocean</td><td>1⚪</td><td>2⚪</td></tr>
+        <tr><td>Mountain</td><td>1💎</td><td>2💎</td></tr>
+        <tr><td>Shore</td><td>1🐚</td><td>2🐚</td></tr>
+      </tbody>
+    </table>
+    <p>Multi-terrain Buildings return the listed amount for <em>each</em> printed terrain. An upgraded Building also loses half its modified Upgrade Renown, rounded down. Then recalculate storage and discard overflow.</p>
+
+    <h3>Ruins ✹</h3>
+    <p>A newly destroyed Building leaves a level-1 Ruin. If another Disaster later changes the tile while that Ruin remains, deepen it by one level.</p>
+    <ul>
+      <li><strong>Relic action:</strong> gain Relics equal to the Ruin level.</li>
+      <li><strong>Build action:</strong> build normally, adding the Ruin level to the Sigil cost after terrain matching.</li>
+      <li>Building on the space removes the Ruin.</li>
+      <li>There is no maximum Ruin level in the current prototype.</li>
+    </ul>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 10</div>
+    <h2>End Game and Scoring</h2>
+    <p>After the Disaster and cleanup of the final chosen round, the game ends. The app calculates every category and offers a detailed breakdown for each player.</p>
+
+    <ol class="step-list">
+      <li><strong>Renown tokens.</strong> Keep Renown already gained from upgrades, Tides, Anchors, Plots, and other effects.</li>
+      <li><strong>Surviving Buildings.</strong> Score each surviving Building’s modified Survival Renown, including Exact/Reduced Match modifiers.</li>
+      <li><strong>Legacy Contracts.</strong> Score every Legacy in Hand up to its printed maximum. Resource-based Legacies check supplies before automatic conversion.</li>
+      <li><strong>Convert basic resources.</strong> For each resource separately, every 3 matching basic resources become 1 Sigil.</li>
+      <li><strong>Convert Sigils.</strong> Every 2 Sigils become 1 Relic.</li>
+      <li><strong>Apply Relic capacity.</strong> Final Relics cannot exceed current storage; overflow is lost.</li>
+      <li><strong>Score Relics.</strong> Each final stored Relic is worth 1 Renown.</li>
+    </ol>
+
+    <div class="rule-summary">
+      <div class="callout-title">Final total</div>
+      Renown tokens + surviving Building Renown + Legacy Contract Renown + final stored Relics = <strong>Total Renown</strong>.
+    </div>
+
+    <div class="example">
+      <div class="callout-title">Conversion example</div>
+      A player ends with 7🟠, 2⚪, 6💎, 1🐚, 3🌀, and 2🧿. Amber creates 2🌀; Crystal creates 2🌀. The player now has 7🌀, which creates 3🧿 with 1🌀 remaining. Added to the original 2🧿, the player has 5🧿 and scores 5🌟, provided storage permits all five.
+    </div>
+
+    <h3>Winning</h3>
+    <p>The player with the highest Total Renown wins. The current prototype does not enforce a mechanical tie-breaker; tied players share the result until a final tie-break rule is adopted.</p>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 11</div>
+    <h2>Digital Modes and Bots</h2>
+    <h3>Shared Screen</h3>
+    <p>All players use one computer. The app highlights the active player; pass control when the turn changes. Do not inspect another player’s Hand or private previews.</p>
+
+    <h3>Same Network</h3>
+    <p>Each human uses a separate Windows or macOS app connected through the same local Wi-Fi or Ethernet router. This does not require internet access. The host is Player 1, joining players receive seats in order, and only the assigned device may act for that Human.</p>
+    <ul>
+      <li>The host app must remain open.</li>
+      <li>Allow the app through the host computer’s firewall on Private networks.</li>
+      <li>The host resolves Disaster controls and executes Bots.</li>
+      <li>If devices cannot connect, verify the address, shared router, firewall, and that the Wi-Fi does not use client isolation.</li>
+    </ul>
+
+    <h3>Bots</h3>
+    <p>Bots obey legal action and cost rules. Their strategic priorities favor playable Tides, Building construction, upgrades, useful Contracts, resource engines, defenses, worker gains, and disruption. They pursue Legacy goals, maintain Anchor engines, target leading Human players with Plots, and aim for at least six Buildings where possible.</p>
+    <div class="warning"><strong>Testing note:</strong> Bots are balance-testing opponents, not a replacement for human judgment. Record unusual choices and final score categories when evaluating cards.</div>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Chapter 12</div>
+    <h2>Quick Reference and FAQ</h2>
+    <h3>Turn reference</h3>
+    <div class="phase-flow"><div>Free actions</div><span>→</span><div>Place 1 worker</div><span>→</span><div>Resolve action</div><span>→</span><div>Cards / End Turn</div></div>
+
+    <h3>Round cleanup reference</h3>
+    <ol>
+      <li>Apply end-of-round effects.</li>
+      <li>If this was the final round, score the game.</li>
+      <li>Advance the round and update accumulating Buildings.</li>
+      <li>Return surviving placed and temporary workers.</li>
+      <li>Apply scheduled worker growth.</li>
+      <li>Clear normal Reservations, used-action markers, temporary Plot blocks, and round flags.</li>
+      <li>Make the Crown holder the first player.</li>
+      <li>Resolve start-of-round Anchor effects.</li>
+    </ol>
+
+    <dl class="faq">
+      <dt>May I use my own Building?</dt><dd>Yes. Resolve its action, then receive its ownership bonus.</dd>
+      <dt>May a resource exceed storage temporarily?</dt><dd>No. Whenever resources are gained or capacity falls, overflow is lost immediately.</dd>
+      <dt>Does a Shield protect a worker?</dt><dd>No. It protects only the Building. The worker is destroyed and the tile still changes.</dd>
+      <dt>Can a single-terrain Building use Reduced Match?</dt><dd>No. It is Exact on the matching single terrain and Expanded on a multi-terrain tile containing it.</dd>
+      <dt>What if multiple Buildings are on one changed Ring 2 or Ring 3 tile?</dt><dd>The entire tile changes. Every bound action space is affected; each unshielded Building and every worker there is destroyed.</dd>
+      <dt>What happens to a used action when its tile changes?</dt><dd>The tile and standard action are replaced completely. The next round uses the new action configuration.</dd>
+      <dt>Can a player have more than five Anchors?</dt><dd>Yes in the In Play history, but only five may be active. Deactivated Anchors remain faded and have no ongoing effect.</dd>
+      <dt>When does a Reservation disappear?</dt><dd>When its owner uses it, when a Disaster changes its tile, or during normal cleanup unless an effect preserves it.</dd>
+      <dt>What if the Disaster search finds no eligible tile?</dt><dd>No tile changes in that sector; continue to the Disaster report and cleanup.</dd>
+      <dt>Are Building costs shown in red when reduced?</dt><dd>Yes. Red cost presentation identifies a reduction from terrain matching or an active effect.</dd>
+      <dt>Do destroyed Buildings still count?</dt><dd>Only effects that explicitly count or rebuild Destroyed Buildings use them. They do not provide actions, storage, ownership bonuses, or Survival Renown.</dd>
+      <dt>Can Renown modifiers reduce a Building score below zero?</dt><dd>No. Modified Upgrade and Survival Renown have a minimum of zero.</dd>
+    </dl>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Appendix A</div>
+    <h2>Building Index</h2>
+    <p class="fine-print">This index confirms the complete 30-card Building deck. Costs shown are printed costs before terrain, Ruin, Anchor, or other modifiers. Full actions and ownership bonuses are printed in the Building Library.</p>
+    <table id="buildingIndex">
+      <thead><tr><th>ID</th><th>Building</th><th>Terrain</th><th>Build</th><th>Upgrade</th><th>Upgrade 🌟</th><th>Survive 🌟</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="chapter">
+    <div class="chapter-kicker">Appendix B</div>
+    <h2>Contract Index</h2>
+    <p class="fine-print">The complete Contract library contains 40 cards of each type. Card text supplies the exact condition, delivery, cost, effect, reward, and Renown footer.</p>
+    <div class="catalog-grid" id="contractIndex"></div>
+  </section>
+
+  <script src="../js/cards.js"></script>
+  <script>
+    const terrainNames = { M: "Mountain", F: "Forest", S: "Shore", O: "Ocean" };
+    const terrainLabel = code => String(code || "").split("-").map(part => terrainNames[part] || part).join("–");
+
+    const buildingBody = document.querySelector("#buildingIndex tbody");
+    (window.BUILDING_CATALOG || []).forEach(card => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><strong>${card.code}</strong></td>
+        <td>${card.name}</td>
+        <td>${terrainLabel(card.terrain)}</td>
+        <td>${card.cost?.sigils || 0}🌀</td>
+        <td>${card.upgradeCost?.relics || 0}🧿</td>
+        <td>${card.upgradeRenown || 0}</td>
+        <td>${card.survivingRenown || card.vp || 0}</td>`;
+      buildingBody.appendChild(row);
+    });
+
+    const typeMeta = {
+      legacy: ["🪶", "Legacy"],
+      tides: ["🌊", "Tide"],
+      anchors: ["⚓", "Anchor"],
+      plots: ["🎯", "Plot"]
+    };
+    const contractIndex = document.getElementById("contractIndex");
+    Object.entries(typeMeta).forEach(([type, meta]) => {
+      const section = document.createElement("section");
+      section.className = "keep";
+      const heading = document.createElement("h3");
+      heading.textContent = `${meta[0]} ${meta[1]} Contracts`;
+      const list = document.createElement("div");
+      list.className = "catalog-list";
+      (window.CONTRACTS_CATALOG?.[type] || []).forEach(card => {
+        const item = document.createElement("div");
+        item.className = "catalog-item";
+        item.innerHTML = `<b>${card.id}</b>${card.name}`;
+        list.appendChild(item);
+      });
+      section.append(heading, list);
+      contractIndex.appendChild(section);
+    });
+  </script>
+</body>
+</html>
