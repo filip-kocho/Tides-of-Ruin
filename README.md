@@ -1,151 +1,102 @@
-# Tides of Ruin
+<div align="center">
 
-**Tides of Ruin** is a fantasy worker-placement board game set on a fragile circular island slowly consumed by floods and rockslides. Players build structures, gather resources, upgrade buildings, claim contracts, and try to preserve their legacy before the island collapses into ruin.
+<a href="https://filip-kocho.github.io/Tides-of-Ruin/"><img src=".github/assets/banner.png" alt="Tides of Ruin: Island worker placement against the rising sea" width="100%"></a>
 
-## Game Overview
+<a href="https://filip-kocho.github.io/Tides-of-Ruin/"><img src="https://img.shields.io/badge/Play-in%20your%20browser-3fb6a8?style=flat-square&labelColor=1a1030" alt="Play in your browser"></a> <img src="https://img.shields.io/badge/Players-2%E2%80%934-4b3b73?style=flat-square&labelColor=1a1030" alt="Players: 2–4"> <img src="https://img.shields.io/badge/Built%20with-JavaScript-4b3b73?style=flat-square&labelColor=1a1030" alt="Built with: JavaScript"> <img src="https://img.shields.io/badge/Status-in%20playtesting-4b3b73?style=flat-square&labelColor=1a1030" alt="Status: in playtesting">
 
-In **Tides of Ruin**, players compete to earn the most **Renown** by constructing buildings across four major terrain types:
+**[Play now](https://filip-kocho.github.io/Tides-of-Ruin/)** · [How to play](#how-to-play) · [Run it yourself](#run-it-yourself) · [Development](#development)
 
-* **Forest** — source of Amber
-* **Ocean** — source of Pearl
-* **Mountain** — source of Crystal
-* **Shore** — source of Shell
+</div>
 
-Buildings act as **worker-placement action spaces**. When players build a structure, it becomes a new action space on the board. Other players may use that building, but doing so rewards the owner with an ownership bonus.
+## About
 
-The island is unstable. At the end of each round, disasters strike. Floods rise from the ocean, while rockslides fall from the mountain, changing the terrain, destroying buildings, and reshaping the available actions.
+> *Build boldly. The sea is patient.*
 
-## Core Mechanics
+The old island has woken up cranky. Every season the ocean climbs a little higher up the shore, and every season the mountain sheds another rockslide onto the villages below. The elders say the island is tired of being lived on.
 
-* Worker placement
-* Modular changing board
-* Building construction
-* Building upgrades
-* Ownership bonuses
-* Resource management
-* Disaster prediction and survival
-* Contract objectives
-* Endgame Renown scoring
+Build structures on Forest, Ocean, Mountain and Shore. Every building becomes a new worker-placement space — when rivals use yours, you earn an ownership bonus. At the end of each round floods and rockslides reshape the island, destroy buildings and open new land. Upgrade, complete contracts and earn the most Renown.
 
-## Resources
+| Players | 2–4 |
+| --- | --- |
+| **Type** | Worker placement, Changing board |
+| **Ways to play** | Shared screen<br>Computer players<br>Same network, in the desktop app |
+| **Built with** | JavaScript, HTML, CSS, Electron |
 
-The game uses several thematic resources:
+## Screenshots
 
-| Resource    | Theme          | Main Use                           |
-| ----------- | -------------- | ---------------------------------- |
-| **Amber**   | Forest         | Growth, economy, construction      |
-| **Pearl**   | Ocean          | Trade, contracts, flexibility      |
-| **Crystal** | Mountain       | Relics, upgrades, disaster control |
-| **Shell**   | Shore          | Protection, rebuilding, survival   |
-| **Sigils**  | Currency       | Used to construct buildings        |
-| **Relics**  | Ancient tools  | Used to upgrade buildings          |
-| **Renown**  | Victory points | Determines the winner              |
+| The island board with Forest, Mountain, Shore and Ocean | Set up the island |
+| --- | --- |
+| <img src=".github/assets/screenshot-2.jpg" alt="The island board with Forest, Mountain, Shore and Ocean"> | <img src=".github/assets/screenshot-1.jpg" alt="Set up the island"> |
 
-## Buildings
+## Features
 
-Each building card has two sides:
+- An island that changes every round as floods and rockslides strike
+- Every building becomes a new action space, and its owner profits when rivals use it
+- Two-sided building cards with upgrades
+- Disasters you can predict and prepare for
+- Contracts and legendary buildings that span all four terrains
 
-1. **Basic Building**
-2. **Upgraded Building**
+## How to play
 
-Buildings include:
+1. **Place workers** on the island and on buildings, including your rivals'.
+2. **Build** on Forest, Ocean, Mountain and Shore, paying with Sigils.
+3. **Upgrade** with Relics to gain Renown and stronger effects.
+4. **Survive.** At the end of each round floods move in from the ocean and rockslides roll down the mountain.
+5. **Win** with the most Renown from upgrades, surviving buildings and contracts.
 
-* action effect
-* upgraded action effect
-* ownership bonus
-* upgraded ownership bonus
-* build cost
-* upgrade cost
-* survival Renown value
+Full rules: [Tides of Ruin Rulebook](https://filip-kocho.github.io/Tides-of-Ruin/docs/Tides-of-Ruin-Rulebook.html).
 
-When a building is upgraded, its owner immediately gains Renown. If the building survives until the end of the game, it scores additional Renown.
+## Run it yourself
 
-## Terrain Types
+The quickest way is to **[play online](https://filip-kocho.github.io/Tides-of-Ruin/)**. To run your own copy:
 
-Buildings can belong to one or more terrain types:
+Download or clone the repository and open `index.html` in a browser. There is nothing to install, and it works without an internet connection. For the desktop app, which adds same-network play, you need [Node.js](https://nodejs.org):
 
-* Forest
-* Ocean
-* Mountain
-* Shore
-* Forest/Ocean
-* Mountain/Forest
-* Shore/Ocean
-* Mountain/Shore
-* Three-terrain buildings
-* Legendary four-terrain buildings
+```sh
+git clone https://github.com/filip-kocho/Tides-of-Ruin.git
+cd Tides-of-Ruin
+npm install
+npm start
+```
 
-Rarer buildings usually offer stronger, more flexible, or more strategic effects.
+## Development
 
-## Disasters
+```sh
+npm start                # run the desktop app
+npm run build:win        # Windows installer and portable app
+npm run build:mac        # macOS package, on a Mac
+npm run rulebook:pdf     # rulebook as a PDF
+```
 
-Disasters are the heart of the game.
+[BUILDING.md](BUILDING.md) has the full build instructions.
 
-Each disaster has:
+### Project structure
 
-* a type: **Flood** or **Rockslide**
-* a direction: **North**, **East**, **South**, or **West**
+| Path | What it holds |
+| --- | --- |
+| `index.html` | The game |
+| `js/` | Cards and tiles |
+| `desktop/` | Desktop app and same-network play |
+| `assets/` | Artwork and audio |
+| `docs/` | Rulebook and design notes |
 
-Floods move inward from the ocean.
-Rockslides move outward from the mountain.
+### Documentation
 
-When a disaster hits a plot:
+- [Design overview: resources, buildings, terrain and disasters](docs/DESIGN.md)
+- [Desktop builds and same-network play](BUILDING.md)
 
-* the terrain changes
-* buildings may be destroyed
-* workers may be lost
-* owners receive salvage
-* new building opportunities appear
+## Status
 
-This creates a constantly evolving board where players must adapt their strategy.
+Playable and in active development. Card balance, disaster timing and contract rewards are still being tuned.
 
-## Victory
+Found a bug or have an idea? [Open an issue](https://github.com/filip-kocho/Tides-of-Ruin/issues).
 
-Players gain **Renown** from:
+## Tekton Games
 
-* upgrading buildings
-* surviving buildings
-* completed contracts
-* accumulated Renown effects
-* legendary buildings
-* leftover resources and Relics
+Part of **[Tekton Games](https://filip-kocho.github.io/tekton-games/)**, a collection of original strategy board games playable in the browser: [Chronotechnia](https://github.com/filip-kocho/chronotechnia) · [Quantum Flux](https://github.com/filip-kocho/Quantum-Flux) · [Rogue Miners](https://github.com/filip-kocho/Rogue-Miners) · [The Mirrors](https://github.com/filip-kocho/The-Mirrors) · [Tides of Ruin](https://github.com/filip-kocho/Tides-of-Ruin) · [Hesperia](https://github.com/filip-kocho/Hesperia) · [Sephturica](https://github.com/filip-kocho/Sephturica) · [Cardice](https://github.com/filip-kocho/cardice).
 
-The player with the most Renown at the end of the game wins.
+## Credits and license
 
-## Project Goal
+Music and sound credits: [assets/audio/ATTRIBUTION.txt](assets/audio/ATTRIBUTION.txt).
 
-This repository is a prototype space for developing and testing **Tides of Ruin**. It may include:
-
-* rules drafts
-* card data
-* board layouts
-* icon assets
-* HTML/JavaScript prototype
-* balancing tables
-* printable components
-
-## Current Status
-
-The game is currently in prototype development.
-
-Main design areas:
-
-* building card balance
-* disaster timing
-* terrain transformation
-* contract rewards
-* upgrade costs
-* action clarity
-* visual card and board design
-
-## Design Philosophy
-
-**Tides of Ruin** is built around one central idea:
-
-> The board is not static. The world changes, and players must build a legacy before everything is lost.
-
-The game should feel strategic, dramatic, and thematic. Every building is useful, but no building is completely safe. Every disaster destroys something, but also creates new possibilities.
-
-## Tagline
-
-**Build your legacy on a doomed island. Survive the tides. Endure the ruin.**
+Game design, rules and artwork © Filip Kochoski. All rights reserved. You are welcome to play; please ask before reusing or redistributing any part of it.
