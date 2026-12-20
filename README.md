@@ -97,6 +97,6 @@ Part of **[Tekton Games](https://filip-kocho.github.io/tekton-games/)**, a colle
 
 ## Credits and license
 
-Music and sound credits: [assets/audio/ATTRIBUTION.txt](assets/audio/ATTRIBUTION.txt).
+Music: "Spooky Island" by Eric Matyas ([Soundimage.org](https://soundimage.org)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). All sound credits: [assets/audio/ATTRIBUTION.txt](assets/audio/ATTRIBUTION.txt).
 
 Game design, rules and artwork © Filip Kochoski. All rights reserved. You are welcome to play; please ask before reusing or redistributing any part of it.
